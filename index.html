@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Nos conocemos? — Edición Pareja</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300;1,9..144,500&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f5f0e8; --surface:#ede7d9; --ink:#1c1510; --warm:#c4622d; --sage:#4a7c59; --sky:#2d6ea8; --gold:#b8952a; --muted:#8a7d6a; --border:rgba(28,21,16,0.15); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--ink); font-family:'Fraunces',serif; min-height:100vh; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; }
+  #cover { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 28px; text-align:center; position:relative; z-index:1; }
+  .badge2 { background:var(--ink); color:var(--bg); font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; padding:6px 18px; margin-bottom:40px; display:inline-block; }
+  .cover-rule { width:60px; height:1px; background:var(--muted); margin:0 auto 32px; opacity:0; animation:fadeUp 0.7s ease 0.5s forwards; }
+  .c-title { font-size:clamp(13px,3.5vw,18px); font-style:italic; font-weight:300; color:var(--muted); letter-spacing:0.05em; opacity:0; animation:fadeUp 0.7s ease 0.2s forwards; margin-bottom:16px; }
+  .c-big { font-family:'Fraunces',serif; font-size:clamp(56px,18vw,130px); font-weight:700; line-height:0.85; color:var(--ink); opacity:0; animation:fadeUp 0.7s ease 0.4s forwards; margin-bottom:4px; }
+  .c-big span { color:var(--warm); font-style:italic; }
+  .c-sub { font-size:clamp(28px,8vw,56px); font-weight:300; font-style:italic; color:var(--muted); opacity:0; animation:fadeUp 0.7s ease 0.6s forwards; margin-bottom:32px; }
+  .c-desc { font-size:16px; font-style:italic; font-weight:300; color:var(--muted); max-width:320px; line-height:1.8; opacity:0; animation:fadeUp 0.7s ease 0.9s forwards; margin-bottom:40px; }
+  .cats { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:40px; opacity:0; animation:fadeUp 0.7s ease 1.1s forwards; }
+  .cat { font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:0.2em; text-transform:uppercase; padding:6px 14px; border:1px solid var(--border); color:var(--muted); }
+  .start2 { background:var(--ink); color:var(--bg); border:none; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; padding:18px 48px; cursor:pointer; transition:all 0.2s; opacity:0; animation:fadeUp 0.7s ease 1.3s forwards; }
+  .start2:hover { background:var(--warm); }
+  #game2 { display:none; min-height:100vh; flex-direction:column; position:relative; z-index:1; }
+  #cat-select { padding:40px 24px; flex:1; display:flex; flex-direction:column; }
+  .cat-header { margin-bottom:32px; }
+  .cat-header h2 { font-family:'Fraunces',serif; font-size:clamp(32px,9vw,56px); font-weight:700; color:var(--ink); line-height:1; margin-bottom:8px; }
+  .cat-header p { font-size:15px; font-style:italic; color:var(--muted); }
+  .cat-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; flex:1; }
+  .cat-card { background:white; border:1px solid var(--border); padding:24px 18px; cursor:pointer; transition:all 0.2s; display:flex; flex-direction:column; gap:8px; position:relative; overflow:hidden; }
+  .cat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; transition:transform 0.2s; transform:scaleX(0); transform-origin:left; }
+  .cat-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(28,21,16,0.1); }
+  .cat-card:hover::after { transform:scaleX(1); }
+  .cat-card.cat-a::after { background:var(--warm); }
+  .cat-card.cat-b::after { background:var(--sage); }
+  .cat-card.cat-c::after { background:var(--sky); }
+  .cat-card.cat-d::after { background:var(--gold); }
+  .cat-emoji { font-size:28px; }
+  .cat-name { font-family:'Fraunces',serif; font-size:18px; font-weight:700; color:var(--ink); }
+  .cat-desc { font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); }
+  .cat-count { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--muted); margin-top:auto; }
+  #play-screen { display:none; min-height:100vh; flex-direction:column; padding:0; position:relative; z-index:1; }
+  .play-header { padding:24px 24px 0; display:flex; align-items:center; gap:16px; }
+  .back-btn { background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.2em; padding:8px 16px; cursor:pointer; transition:all 0.2s; }
+  .back-btn:hover { border-color:var(--ink); color:var(--ink); }
+  .play-cat-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; flex:1; }
+  .play-progress { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--muted); }
+  .prog-bar { height:2px; background:rgba(28,21,16,0.1); margin:16px 24px 0; }
+  .prog-fill { height:100%; background:var(--warm); transition:width 0.5s ease; }
+  .play-card-area { flex:1; padding:32px 24px; display:flex; flex-direction:column; justify-content:center; }
+  .q-num { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.4em; text-transform:uppercase; color:var(--muted); margin-bottom:24px; }
+  .q-card { background:white; border:1px solid var(--border); padding:36px 28px; position:relative; box-shadow:4px 4px 0 rgba(28,21,16,0.06); min-height:200px; display:flex; flex-direction:column; justify-content:center; }
+  .q-card-cat { font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:0.4em; text-transform:uppercase; margin-bottom:20px; position:absolute; top:20px; left:28px; }
+  .q-card-emoji { position:absolute; top:16px; right:20px; font-size:20px; opacity:0.4; }
+  .q-card-text { font-family:'Fraunces',serif; font-size:clamp(20px,5.5vw,30px); font-style:italic; font-weight:500; line-height:1.4; color:var(--ink); }
+  .q-card-sub { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin-top:20px; }
+  .play-actions { display:flex; gap:12px; padding:0 24px 40px; }
+  .play-btn-main { flex:2; background:var(--ink); color:var(--bg); border:none; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; padding:16px; cursor:pointer; transition:background 0.2s; }
+  .play-btn-main:hover { background:var(--warm); }
+  .play-btn-skip { flex:1; background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; padding:16px; cursor:pointer; transition:all 0.2s; }
+  .play-btn-skip:hover { border-color:var(--ink); color:var(--ink); }
+  #finish-screen { display:none; min-height:100vh; flex-direction:column; align-items:center; justify-content:center; padding:48px 28px; text-align:center; position:relative; z-index:1; }
+  .finish-icon { font-size:60px; margin-bottom:24px; }
+  .finish-title { font-family:'Fraunces',serif; font-size:clamp(36px,10vw,72px); font-weight:700; color:var(--ink); line-height:1; margin-bottom:8px; }
+  .finish-sub { font-size:18px; font-style:italic; color:var(--muted); margin-bottom:40px; }
+  .finish-stats { display:flex; gap:16px; justify-content:center; margin-bottom:40px; flex-wrap:wrap; }
+  .stat-box { background:white; border:1px solid var(--border); padding:20px 24px; text-align:center; min-width:100px; }
+  .stat-num { font-family:'Fraunces',serif; font-size:40px; font-weight:700; color:var(--warm); display:block; line-height:1; margin-bottom:4px; }
+  .stat-label { font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); }
+  .finish-quote { font-size:16px; font-style:italic; color:var(--muted); max-width:320px; line-height:1.8; margin-bottom:40px; border-left:2px solid var(--warm); padding-left:20px; text-align:left; }
+  .btn-again { background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.3em; text-transform:uppercase; padding:14px 32px; cursor:pointer; transition:all 0.2s; }
+  .btn-again:hover { border-color:var(--ink); color:var(--ink); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes cardSlide { from{opacity:0;transform:translateX(24px)} to{opacity:1;transform:translateX(0)} }
+  .slide-in { animation:cardSlide 0.3s ease forwards; }
+</style>
+</head>
+<body>
+<div id="cover">
+  <div class="badge2">★ Bonus 2</div>
+  <p class="c-title">el juego de</p>
+  <div class="c-big">¿Nos <span>cono-</span></div>
+  <div class="c-sub">cemos?</div>
+  <div class="cover-rule"></div>
+  <p class="c-desc">Preguntas para descubrir al otro de verdad. Para el desayuno, el viaje, la sobremesa — cualquier momento.</p>
+  <div class="cats">
+    <span class="cat">🌱 Infancia</span>
+    <span class="cat">🧠 Mente & sueños</span>
+    <span class="cat">💙 Relación</span>
+    <span class="cat">🌍 Vida & valores</span>
+  </div>
+  <button class="start2" onclick="startGame2()">Elegir categoría →</button>
+</div>
+<div id="game2">
+  <div id="cat-select">
+    <div class="cat-header">
+      <h2>¿Por dónde <em>empezamos?</em></h2>
+      <p>Elegí una categoría para explorar</p>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card cat-a" onclick="startCat('infancia')"><span class="cat-emoji">🌱</span><span class="cat-name">Infancia</span><span class="cat-desc">Sus orígenes</span><span class="cat-count">12 preguntas</span></div>
+      <div class="cat-card cat-b" onclick="startCat('mente')"><span class="cat-emoji">🧠</span><span class="cat-name">Mente</span><span class="cat-desc">Sueños & miedos</span><span class="cat-count">12 preguntas</span></div>
+      <div class="cat-card cat-c" onclick="startCat('relacion')"><span class="cat-emoji">💙</span><span class="cat-name">Relación</span><span class="cat-desc">Lo nuestro</span><span class="cat-count">12 preguntas</span></div>
+      <div class="cat-card cat-d" onclick="startCat('vida')"><span class="cat-emoji">🌍</span><span class="cat-name">Vida</span><span class="cat-desc">Valores & futuro</span><span class="cat-count">12 preguntas</span></div>
+    </div>
+  </div>
+  <div id="play-screen" style="display:none;flex-direction:column;">
+    <div class="play-header">
+      <button class="back-btn" onclick="backToCats()">← Categorías</button>
+      <span class="play-cat-label" id="play-cat-label">—</span>
+      <span class="play-progress" id="play-prog">0/12</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="play-card-area">
+      <div class="q-num" id="q-num">Pregunta 1</div>
+      <div class="q-card slide-in" id="q-card">
+        <span class="q-card-cat" id="q-cat-label">—</span>
+        <span class="q-card-emoji" id="q-emoji">—</span>
+        <div class="q-card-text" id="q-text">—</div>
+        <div class="q-card-sub" id="q-hint">Respondan ambos — escuchen sin interrumpir</div>
+      </div>
+    </div>
+    <div class="play-actions">
+      <button class="play-btn-skip" onclick="skipQ()">↷ Saltar</button>
+      <button class="play-btn-main" id="main-btn" onclick="nextQ2()">Siguiente →</button>
+    </div>
+  </div>
+  <div id="finish-screen">
+    <div class="finish-icon">🌿</div>
+    <h2 class="finish-title">¡Lo lograron!</h2>
+    <p class="finish-sub">Terminaron la categoría</p>
+    <div class="finish-stats">
+      <div class="stat-box"><span class="stat-num" id="stat-answered">0</span><span class="stat-label">Respondidas</span></div>
+      <div class="stat-box"><span class="stat-num" id="stat-skipped">0</span><span class="stat-label">Saltadas</span></div>
+    </div>
+    <div class="finish-quote">"Cada pregunta que responden juntos es un ladrillo más en la casa que están construyendo."</div>
+    <div style="display:flex;gap:12px;flex-direction:column;width:100%;max-width:300px;">
+      <button class="play-btn-main" onclick="backToCats()" style="width:100%">Otra categoría →</button>
+      <button class="btn-again" onclick="location.reload()">↺ Volver al inicio</button>
+    </div>
+  </div>
+</div>
+<script>
+const allQuestions = {
+  infancia: { label:'🌱 Infancia', emoji:'🌱', color:'#4a7c59', hint:'Compartan sin filtro — es el pasado del otro', qs:["¿Cuál es tu recuerdo de infancia más feliz?","¿De qué tenías miedo cuando eras chico/a?","¿Cómo era tu relación con tus padres?","¿Qué cosa de tu infancia te marcó para siempre?","¿Cuál era tu juego favorito?","¿Tenías un apodo especial o un amigo imaginario?","¿Qué soñabas ser cuando fueras grande?","¿Cuándo fue la primera vez que lloraste de verdad?","¿Qué te enseñaron de chico/a que hoy cuestionás?","¿Qué extrañás de tu infancia?","¿Qué cosa de tu familia querés repetir con los tuyos?","¿Cuál es el olor o sonido que te lleva directo a la infancia?"] },
+  mente: { label:'🧠 Mente & Sueños', emoji:'🧠', color:'#2d6ea8', hint:'No hay respuesta incorrecta — solo honesta', qs:["¿Cuál es tu miedo más grande que nunca decís en voz alta?","¿Qué te haría sentir que tu vida fue exitosa?","¿De qué te arrepentís más hasta hoy?","Si pudieras vivir en otro lugar del mundo, ¿dónde sería?","¿Qué harías si supieras que no podés fallar?","¿Qué parte de vos poca gente conoce?","¿Cuándo fue la última vez que lloraste de verdad?","¿Qué cambiarías de tu pasado si pudieras?","¿Qué es lo que más valorás en una persona?","¿Qué pregunta te hacés que todavía no tiene respuesta?","¿Qué te haría sentir completamente en paz?","Si te quedaran 6 meses de vida, ¿qué harías primero?"] },
+  relacion: { label:'💙 Relación', emoji:'💙', color:'#c4622d', hint:'Escuchen sin ponerse defensivos — es una pregunta, no un ataque', qs:["¿Cuándo fue la primera vez que pensaste que esto era serio?","¿Qué es lo que más te gusta de cómo somos juntos?","¿En qué momento te sentiste más orgulloso/a del otro?","¿Qué hábito del otro te parece adorable aunque sea molesto?","¿Qué cosa del otro te sorprende todavía hoy?","¿Qué necesitás que yo entienda mejor de vos?","¿Cuándo te sentís más amado/a por mí?","¿Qué ritual nuestro no cambiarías por nada?","¿Qué cosa de la relación te da más seguridad?","¿Qué tipo de pareja queremos ser en 10 años?","¿Qué es lo más valioso que el otro te dio sin darse cuenta?","Si pudieras pedir una sola cosa para nuestra relación, ¿qué sería?"] },
+  vida: { label:'🌍 Vida & Valores', emoji:'🌍', color:'#b8952a', hint:'Puede haber diferencias — eso también está bueno explorar', qs:["¿Qué valor es innegociable para vos en la vida?","¿Qué significa para vos ser feliz de verdad?","¿Cómo te gustaría que te recuerden?","¿Qué cosa del mundo te preocupa genuinamente?","¿Cuál es tu definición de éxito?","¿Qué es lo más generoso que hiciste por alguien?","¿Qué hábito querés construir en los próximos 6 meses?","¿Cuál es tu relación con el dinero?","¿Qué aprendiste de tus errores que no cambiarías?","¿Cómo te gustaría que fuera tu vida en 10 años?","¿Qué le dirías a tu yo de 15 años?","¿Qué te falta aprender de vos mismo/a?"] }
+};
+let gs = { cat:null, idx:0, answered:0, skipped:0 };
+function startGame2() { document.getElementById('cover').style.display='none'; const g=document.getElementById('game2'); g.style.display='flex'; g.style.flexDirection='column'; document.getElementById('cat-select').style.display='flex'; }
+function startCat(cat) { gs={cat,idx:0,answered:0,skipped:0}; document.getElementById('cat-select').style.display='none'; const ps=document.getElementById('play-screen'); ps.style.display='flex'; const d=allQuestions[cat]; document.getElementById('play-cat-label').textContent=d.label; document.getElementById('play-cat-label').style.color=d.color; document.getElementById('q-cat-label').textContent=d.label; document.getElementById('q-cat-label').style.color=d.color; document.getElementById('q-emoji').textContent=d.emoji; document.getElementById('q-hint').textContent=d.hint; renderQ2(); }
+function renderQ2() { const d=allQuestions[gs.cat]; document.getElementById('q-text').textContent=d.qs[gs.idx]; document.getElementById('q-num').textContent=`Pregunta ${gs.idx+1}`; document.getElementById('play-prog').textContent=`${gs.idx}/${d.qs.length}`; document.getElementById('prog-fill').style.width=(gs.idx/d.qs.length*100)+'%'; document.getElementById('main-btn').textContent=gs.idx<d.qs.length-1?'Siguiente →':'Terminar ✓'; const c=document.getElementById('q-card'); c.classList.remove('slide-in'); void c.offsetWidth; c.classList.add('slide-in'); }
+function nextQ2() { gs.answered++; advance(); }
+function skipQ() { gs.skipped++; advance(); }
+function advance() { if(gs.idx>=allQuestions[gs.cat].qs.length-1){showFinish();}else{gs.idx++;renderQ2();} }
+function showFinish() { document.getElementById('play-screen').style.display='none'; const fs=document.getElementById('finish-screen'); fs.style.display='flex'; fs.style.flexDirection='column'; document.getElementById('stat-answered').textContent=gs.answered; document.getElementById('stat-skipped').textContent=gs.skipped; }
+function backToCats() { document.getElementById('play-screen').style.display='none'; document.getElementById('finish-screen').style.display='none'; document.getElementById('cat-select').style.display='flex'; }
+</script>
+</body>
+</html>
